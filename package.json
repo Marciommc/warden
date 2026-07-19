@@ -1,0 +1,20 @@
+{
+  "name": "warden",
+  "version": "0.1.0",
+  "description": "Constitutional runtime for AI agents — agents cannot mint their own authority.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "warden": "./bin/warden-cli.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^4.4.3"
+  }
+}
