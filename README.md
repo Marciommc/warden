@@ -47,21 +47,17 @@ This is also a thesis about human–AI collaboration: an AI that acts as a genui
 
 ```bash
 npm install
+npm link
 ```
 
-Register the MCP server with your agent (example for a generic MCP config):
+Initialize Warden inside the project you want to govern:
 
-```json
-{
-  "mcpServers": {
-    "warden": {
-      "command": "node",
-      "args": ["/path/to/warden/src/server.mjs"],
-      "env": { "WARDEN_AGENT": "codex", "WARDEN_DATA": "/path/to/project/.warden" }
-    }
-  }
-}
+```bash
+cd /path/to/your/project
+WARDEN_AGENT=codex warden init
 ```
+
+`warden init` creates `.warden/`, adds it to `.gitignore` if needed, and prints the complete MCP configuration JSON with absolute paths, ready to paste into your agent's config.
 
 The agent now sees four tools: `reserve_task_id`, `submit_envelope`, `request_promotion`, `replay_run`.
 
