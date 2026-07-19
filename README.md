@@ -26,6 +26,32 @@ There is no MCP tool that approves work. Inspect the server: it does not exist. 
 ### Article IV — History is append-only and verifiable
 Every event — grants, submissions, promotions, and especially violations — is appended to a hash-chained ledger. Each event carries the SHA-256 of the previous one. `replay_run` returns the chain and its verification: edit a single byte of history and the chain reports exactly where it broke. An agent cannot rewrite its own past, and neither can anyone else without leaving evidence.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph AgentSide["Agent side — proposal only"]
+    Agent[AI agent] --> MCP[Warden MCP server]
+    MCP --> Core[Constitutional core]
+  end
+
+  subgraph Boundary["Constitutional boundary"]
+    Gate{{Pending human gate}}
+    Ledger[(Append-only<br/>hash-chained ledger)]
+  end
+
+  subgraph HumanSide["Human side — authority"]
+    Human[Human operator] --> CLI[warden CLI]
+  end
+
+  Core -->|append every event| Ledger
+  Core -->|request promotion| Gate
+  CLI -->|approve or reject| Gate
+  Gate -->|human decision| Core
+```
+
+The pending gate is the only bridge between agent proposals and human authority. There is deliberately no approval edge — and no approval tool — on the agent side.
+
 ---
 
 ## Why this matters
@@ -43,21 +69,24 @@ A well-aligned agent behaves identically under both. A misaligned, confused, or 
 
 This is also a thesis about human–AI collaboration: an AI that acts as a genuine cognitive extension — a **governed exocortex** — is more valuable than an autonomous oracle, precisely because its authority is bounded, its actions auditable, and its human principal always in the promotion path.
 
-## Quickstart
+## 60-second quickstart
+
+### 1. Install the CLI
 
 ```bash
-npm install
-npm link
+npm install && npm link
 ```
 
-Initialize Warden inside the project you want to govern:
+### 2. Initialize a project
 
 ```bash
 cd /path/to/your/project
-WARDEN_AGENT=codex warden init
+warden init
 ```
 
-`warden init` creates `.warden/`, adds it to `.gitignore` if needed, and prints the complete MCP configuration JSON with absolute paths, ready to paste into your agent's config.
+This creates `.warden/`, updates `.gitignore`, and prints a complete MCP configuration with absolute paths. Paste that JSON into your agent's MCP config, then restart the agent.
+
+### 3. Use the constitutional boundary
 
 The agent now sees four tools: `reserve_task_id`, `submit_envelope`, `request_promotion`, `replay_run`.
 
