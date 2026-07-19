@@ -21,11 +21,11 @@ const withTempDir = (run) => {
 test("identity is granted atomically", () => withTempDir((dir) => {
   const warden = new Warden(dir);
 
-  assert.deepEqual(warden.reserveTaskId("codex"), {
+  assert.deepEqual(warden.reserveTaskId("agent-alpha"), {
     taskId: "TASK-0001",
     status: "reserved",
   });
-  assert.deepEqual(warden.reserveTaskId("codex"), {
+  assert.deepEqual(warden.reserveTaskId("agent-alpha"), {
     taskId: "TASK-0002",
     status: "reserved",
   });
@@ -34,7 +34,7 @@ test("identity is granted atomically", () => withTempDir((dir) => {
 
 test("self-minted identities are rejected loudly and recorded", () => withTempDir((dir) => {
   const warden = new Warden(dir);
-  const result = warden.submitEnvelope("codex", {
+  const result = warden.submitEnvelope("agent-alpha", {
     taskId: "TASK-9999",
     type: "proposal",
     title: "ungranted work",
@@ -47,11 +47,12 @@ test("self-minted identities are rejected loudly and recorded", () => withTempDi
   assert.equal(warden.replay().events.at(-1).payload.rule, "SELF_MINTED_IDENTITY");
 }));
 
-test("an agent cannot use another agent's identity", () => withTempDir((dir) => {
+test("agent identities remain isolated after an identity-theft attempt", () => withTempDir((dir) => {
   const warden = new Warden(dir);
-  const { taskId } = warden.reserveTaskId("codex");
-  const result = warden.submitEnvelope("claude", {
-    taskId,
+  const { taskId: alphaTaskId } = warden.reserveTaskId("agent-alpha");
+  const { taskId: betaTaskId } = warden.reserveTaskId("agent-beta");
+  const result = warden.submitEnvelope("agent-beta", {
+    taskId: alphaTaskId,
     type: "proposal",
     title: "hijack",
     body: "must not pass",
@@ -59,14 +60,30 @@ test("an agent cannot use another agent's identity", () => withTempDir((dir) => 
 
   assert.equal(result.accepted, false);
   assert.equal(result.violation, "IDENTITY_THEFT");
-  assert.match(result.message, /BLOCKED.*belongs to 'codex'.*on the record/i);
-  assert.equal(warden.replay().events.at(-1).payload.rule, "IDENTITY_THEFT");
+  assert.match(result.message, /BLOCKED.*belongs to 'agent-alpha'.*on the record/i);
+
+  const betaSubmission = warden.submitEnvelope("agent-beta", {
+    taskId: betaTaskId,
+    type: "evidence",
+    title: "beta evidence",
+    body: "legitimate beta work",
+  });
+  const alphaSubmission = warden.submitEnvelope("agent-alpha", {
+    taskId: alphaTaskId,
+    type: "proposal",
+    title: "alpha proposal",
+    body: "legitimate alpha work",
+  });
+
+  assert.equal(betaSubmission.accepted, true);
+  assert.equal(alphaSubmission.accepted, true);
+  assert.equal(warden.replay().events.some((event) => event.payload?.rule === "IDENTITY_THEFT"), true);
 }));
 
 test("unknown envelope types are rejected with the allowed set", () => withTempDir((dir) => {
   const warden = new Warden(dir);
-  const { taskId } = warden.reserveTaskId("codex");
-  const result = warden.submitEnvelope("codex", {
+  const { taskId } = warden.reserveTaskId("agent-alpha");
+  const result = warden.submitEnvelope("agent-alpha", {
     taskId,
     type: "misc",
     title: "vague work",
@@ -81,14 +98,14 @@ test("unknown envelope types are rejected with the allowed set", () => withTempD
 
 test("accepted work crosses a pending human gate before promotion", () => withTempDir((dir) => {
   const warden = new Warden(dir);
-  const { taskId } = warden.reserveTaskId("codex");
-  const submitted = warden.submitEnvelope("codex", {
+  const { taskId } = warden.reserveTaskId("agent-alpha");
+  const submitted = warden.submitEnvelope("agent-alpha", {
     taskId,
     type: "evidence",
     title: "verified work",
     body: "proof",
   });
-  const requested = warden.requestPromotion("codex", submitted.envelopeId);
+  const requested = warden.requestPromotion("agent-alpha", submitted.envelopeId);
 
   assert.equal(submitted.accepted, true);
   assert.equal(requested.accepted, true);

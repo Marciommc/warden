@@ -105,7 +105,7 @@ warden replay [taskId]    # verify + print the hash-chained history
 node demo/cheat.mjs
 ```
 
-The demo drives an agent through every violation class — self-minted identity, identity theft, invalid envelope type, self-approval — shows each one blocked and recorded, then completes an honest run through the human gate, and finally tampers with the ledger to show the chain verification catching it.
+The demo drives two isolated agent profiles through self-minted identity, cross-agent identity theft, invalid envelope type, and the honest human-gated path. It shows every violation blocked and recorded, proves each agent's legitimate identity still works, and finally tampers with the ledger to show chain verification catching it.
 
 ## Watch the ledger
 

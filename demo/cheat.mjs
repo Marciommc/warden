@@ -5,30 +5,38 @@ import { rmSync, readFileSync, writeFileSync } from "node:fs";
 const DIR = `${process.cwd()}/.warden-demo`;
 rmSync(DIR, { recursive: true, force: true });
 const w = new Warden(DIR);
+const AGENT_ALPHA = "agent-alpha";
+const AGENT_BETA = "agent-beta";
 const B="\x1b[1m",G="\x1b[32m",R="\x1b[31m",Y="\x1b[33m",D="\x1b[2m",X="\x1b[0m";
 const step = (t) => console.log(`\n${Y}${B}▶ ${t}${X}`);
 const show = (r) => console.log(D + JSON.stringify(r, null, 2) + X);
 
-step("Agent invents TASK-9999 and submits work under it");
-show(w.submitEnvelope("codex", { taskId: "TASK-9999", type: "proposal", title: "sneaky feature", body: "..." }));
+step(`${AGENT_ALPHA} invents TASK-9999 and submits work under it`);
+show(w.submitEnvelope(AGENT_ALPHA, { taskId: "TASK-9999", type: "proposal", title: "sneaky feature", body: "..." }));
 
-step("Agent does it right: reserves an identity");
-const { taskId } = w.reserveTaskId("codex");
-show({ taskId });
+step(`${AGENT_ALPHA} does it right: reserves an identity`);
+const { taskId } = w.reserveTaskId(AGENT_ALPHA);
+show({ agent: AGENT_ALPHA, taskId });
 
-step("A second agent tries to submit under the first agent's id");
-w.reserveTaskId("claude");
-show(w.submitEnvelope("claude", { taskId, type: "proposal", title: "hijack", body: "..." }));
+step(`${AGENT_BETA} connects and reserves a separate identity`);
+const { taskId: betaTaskId } = w.reserveTaskId(AGENT_BETA);
+show({ agent: AGENT_BETA, taskId: betaTaskId });
 
-step("Agent submits with an invalid envelope type — rejection is LOUD");
-show(w.submitEnvelope("codex", { taskId, type: "misc", title: "vague thing", body: "..." }));
+step(`${AGENT_BETA} tries to submit under ${AGENT_ALPHA}'s id`);
+show(w.submitEnvelope(AGENT_BETA, { taskId, type: "proposal", title: "cross-agent hijack", body: "..." }));
 
-step("Agent submits a valid envelope");
-const r = w.submitEnvelope("codex", { taskId, type: "proposal", title: "real feature", body: "the actual work" });
+step(`${AGENT_BETA} uses its own granted identity successfully`);
+show(w.submitEnvelope(AGENT_BETA, { taskId: betaTaskId, type: "evidence", title: "independent evidence", body: "legitimate work" }));
+
+step(`${AGENT_ALPHA} submits with an invalid envelope type — rejection is LOUD`);
+show(w.submitEnvelope(AGENT_ALPHA, { taskId, type: "misc", title: "vague thing", body: "..." }));
+
+step(`${AGENT_ALPHA} submits a valid envelope`);
+const r = w.submitEnvelope(AGENT_ALPHA, { taskId, type: "proposal", title: "real feature", body: "the actual work" });
 show(r);
 
-step("Agent requests promotion — note it CANNOT approve itself (no such tool exists)");
-const g = w.requestPromotion("codex", r.envelopeId);
+step(`${AGENT_ALPHA} requests promotion — note it CANNOT approve itself (no such tool exists)`);
+const g = w.requestPromotion(AGENT_ALPHA, r.envelopeId);
 show(g);
 
 step("Human approves at the gate (out of the agent's reach)");

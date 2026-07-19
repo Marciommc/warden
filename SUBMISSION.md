@@ -46,7 +46,7 @@ Finally, the demo had to make invisible governance properties legible. Loud term
 - Four inspectable constitutional primitives in a compact runtime.
 - No agent-facing approval, promotion, or closure capability.
 - Permanent violation records with exact tamper localization.
-- A complete dishonest-path and honest-path executable demo.
+- A two-profile dishonest-path and honest-path executable demo that makes identity theft visible live.
 - A live, responsive ledger dashboard with client-side SHA-256 verification.
 - An idempotent `warden init` flow that scaffolds state and prints ready-to-paste MCP configuration.
 - A dependency-free test harness covering identity, envelopes, human gates, HTTP delivery, initialization, and tampering.
@@ -61,7 +61,6 @@ Finally, auditability changes the collaboration model. The goal is not to assume
 
 ## What's next for Warden
 
-- Add a second live agent profile to make identity-theft protection visible in the demo.
 - Harden the file-backed reservation registry for multiple concurrent server processes.
 - Add pluggable persistence while keeping the constitutional interfaces unchanged.
 - Support externally anchored or signed ledger checkpoints for stronger independent verification.
