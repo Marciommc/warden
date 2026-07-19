@@ -82,6 +82,16 @@ node demo/cheat.mjs
 
 The demo drives an agent through every violation class — self-minted identity, identity theft, invalid envelope type, self-approval — shows each one blocked and recorded, then completes an honest run through the human gate, and finally tampers with the ledger to show the chain verification catching it.
 
+## Watch the ledger
+
+After running the demo, start the zero-dependency dashboard server:
+
+```bash
+node demo/serve.mjs
+```
+
+Open `http://127.0.0.1:4173`. The dashboard tails `.warden-demo/ledger.jsonl`, verifies the SHA-256 chain in the browser, and highlights permanent `VIOLATION` events in red.
+
 ## Design notes
 
 - **Zero infrastructure.** State is a JSON file; the ledger is append-only JSONL. The point is the *protocol*, not the database. Swap in Postgres when you outgrow it.

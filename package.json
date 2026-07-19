@@ -4,7 +4,7 @@
   "description": "Constitutional runtime for AI agents — agents cannot mint their own authority.",
   "main": "index.js",
   "scripts": {
-    "test": "node test/warden.test.mjs"
+    "test": "node test/warden.test.mjs && node test/dashboard.test.mjs"
   },
   "keywords": [],
   "author": "",
