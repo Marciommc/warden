@@ -24,9 +24,10 @@ and ask.
 - Zero heavy dependencies. Current stack: Node 22+, ESM, @modelcontextprotocol/sdk,
   zod. State = JSON file; ledger = JSONL. Do not introduce databases,
   frameworks, or build steps without an explicit request.
-- Do not reference any external company, product, client, or internal task
-  system in code, comments, docs, or commit messages. This is a standalone
-  personal open-source project (Apache-2.0).
+- Do not reference private companies, clients, internal ecosystems, or internal
+  task systems in code, comments, docs, or commit messages. Public tools and
+  interoperability targets may be named only when materially relevant to
+  Warden. This is a standalone personal open-source project (Apache-2.0).
 
 ## Layout
 
@@ -56,11 +57,16 @@ and ask.
    tampered seq)
 3. Boot check: server starts clean via stdio
 
+## Current state
+
+- Plain Node test suite covers the constitutional scenarios and tamper detection.
+- The static ledger dashboard renders live events and verifies the chain.
+- `warden init` scaffolds local state and prints the MCP configuration.
+- README includes the architecture diagram and concise quickstart.
+- The demo uses two agent profiles to showcase identity isolation and theft.
+
 ## Backlog (priority order)
 
-1. `test/` suite extracted from the current smoke scenarios
-2. Ledger dashboard: single static HTML page reading `ledger.jsonl`
-   (live event stream, chain status, violations highlighted) — for the demo video
-3. `warden init` command: scaffolds `.warden/` + prints MCP config snippet
-4. README: add architecture diagram (mermaid) and a 60-second quickstart GIF
-5. Optional: second agent profile in demo to showcase IDENTITY_THEFT live
+1. Add the 60-second quickstart GIF.
+2. Harden file-backed reservations for concurrent server processes.
+3. Add externally anchored or signed ledger checkpoints.

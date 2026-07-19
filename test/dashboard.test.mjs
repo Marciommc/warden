@@ -8,7 +8,7 @@ import { Ledger } from "../src/ledger.mjs";
 
 const dir = mkdtempSync(join(tmpdir(), "warden-dashboard-test-"));
 const ledger = new Ledger(join(dir, "ledger.jsonl"));
-ledger.append("VIOLATION", "codex", { rule: "SELF_MINTED_IDENTITY" });
+ledger.append("VIOLATION", "agent-alpha", { rule: "SELF_MINTED_IDENTITY" });
 
 const server = createDashboardServer({ dataDir: dir });
 await new Promise((resolve, reject) => {
